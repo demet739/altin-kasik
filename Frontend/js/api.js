@@ -24,7 +24,7 @@
 
     if (global.location && (global.location.protocol === 'http:' || global.location.protocol === 'https:')) {
       var port = String(global.location.port || '');
-      var staticDevPorts = ['5173', '5500', '3000', '8080', '4173'];
+      var staticDevPorts = ['5173', '5500', '3000', '4173'];
       if (staticDevPorts.indexOf(port) === -1) {
         return '';
       }

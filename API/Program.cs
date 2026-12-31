@@ -194,7 +194,7 @@ builder.Services.Configure<ApiBehaviorOptions>(options =>
     };
 });
 
-// CORS yapılandırması
+// CORS yapılandırması (JWT Bearer kullanıldığı için çerez tabanlı AllowCredentials gerektirmez)
 var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
 builder.Services.AddCors(options =>
 {
@@ -216,9 +216,15 @@ builder.Services.AddCors(options =>
                 .AllowAnyHeader()
                 .AllowAnyMethod();
         }
-        else if (allowedOrigins.Length > 0)
+        else if (allowedOrigins.Length > 0 && !allowedOrigins.Contains("*", StringComparer.Ordinal))
         {
             policy.WithOrigins(allowedOrigins)
+                .AllowAnyHeader()
+                .AllowAnyMethod();
+        }
+        else
+        {
+            policy.AllowAnyOrigin()
                 .AllowAnyHeader()
                 .AllowAnyMethod();
         }
@@ -265,6 +271,7 @@ await DbSeeder.SeedAsync(app.Services, app.Configuration);
 // Ara yazılım sırası: Hata -> Swagger -> CORS -> Statik Dosyalar -> Auth -> Authorization -> Controllers
 app.UseMiddleware<GlobalExceptionMiddleware>();
 
+// Swagger / OpenAPI canlı ortam (Production) dahil tüm ortamlarda açık tutulur
 app.UseSwagger();
 app.UseSwaggerUI(options =>
 {

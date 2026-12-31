@@ -1,0 +1,19 @@
+**/bin/
+**/obj/
+.git/
+.gitignore
+.vs/
+.vscode/
+TestResults/
+node_modules/
+
+# Yerel veritabanları ve gizli yapılandırmalar
+**/*.db
+**/*.db-shm
+**/*.db-wal
+API/appsettings.json
+API/appsettings.Development.json
+
+# Kullanıcı tarafından yerelde yüklenen geçici görseller
+Frontend/assets/uploads/
+docs/
