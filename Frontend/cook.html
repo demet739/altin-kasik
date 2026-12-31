@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Adım Adım Pişirme Modu — Altın Kaşık</title>
+  <meta name="description" content="Altın Kaşık adım adım yemek yapılış sihirbazı ve yerleşik mutfak zamanlayıcısı." />
+  <link rel="stylesheet" href="css/styles.css?v=20261231" />
+</head>
+<body class="cook-page-body">
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Üst Başlık Çubuğu -->
+  <header class="site-header">
+    <div class="container header-inner cook-header-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="32" height="32" fill="none">
+            <circle cx="18" cy="18" r="17" fill="#F2E8DC" stroke="#C2A886" stroke-width="2" />
+            <ellipse cx="18" cy="13.5" rx="4.2" ry="5.6" fill="#A68966" stroke="#856846" stroke-width="1.2" />
+            <path d="M16.5 11.2c.4-1.2 1.2-1.8 2-2" stroke="#F7F1E8" stroke-width="1.2" stroke-linecap="round" />
+            <rect x="16.8" y="18.6" width="2.4" height="10.2" rx="1.2" fill="#856846" />
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>Altın Kaşık</strong>
+          <small>Adım Adım Pişirme Modu</small>
+        </span>
+      </a>
+
+      <div class="cook-header-actions">
+        <a href="index.html" class="btn btn-outline btn-sm">← Tariflere Dön</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container cook-page-main">
+    <!-- Yükleniyor / Hata Durumu -->
+    <div id="cook-loading" class="card empty-state">
+      <p>Tarif adımları yükleniyor...</p>
+    </div>
+
+    <div id="cook-error" class="card empty-state hidden">
+      <h2>Tarif Açılamadı</h2>
+      <p id="cook-error-text">İstenen tarif bulunamadı.</p>
+      <a href="index.html" class="btn btn-primary btn-sm">Kataloğa Dön</a>
+    </div>
+
+    <!-- Pişirme Çalışma Alanı -->
+    <div id="cook-workspace" class="hidden">
+      <section class="cook-hero card">
+        <div class="cook-hero-media" id="cook-hero-media"></div>
+        <div class="cook-hero-copy">
+          <div class="detail-badges-row">
+            <span class="badge-soft" id="cook-category">Kategori</span>
+            <span class="meta-pill" id="cook-total-time">0 dk</span>
+            <span class="meta-pill" id="cook-calories">0 kcal/porsiyon</span>
+            <span class="meta-pill" id="cook-step-total-pill">0 adım</span>
+          </div>
+          <h1 id="cook-title">Tarif Adı</h1>
+          <p id="cook-description" class="cook-description"></p>
+          <div class="cook-portion-inline">
+            <span>Porsiyon:</span>
+            <div class="stepper">
+              <button type="button" id="cook-portion-dec" class="stepper-btn" aria-label="Porsiyonu azalt">−</button>
+              <strong id="cook-current-servings">4</strong>
+              <button type="button" id="cook-portion-inc" class="stepper-btn" aria-label="Porsiyonu artır">+</button>
+            </div>
+            <span class="cook-total-kcal">Toplam: <strong id="cook-kcal-total">0 kcal</strong></span>
+          </div>
+        </div>
+      </section>
+
+      <div class="cook-layout">
+        <!-- Ana Adım Sihirbazı -->
+        <section class="card cook-stage-card" aria-labelledby="cook-step-heading">
+          <div class="stepper-header-row">
+            <h2 id="cook-step-heading">Hazırlanış Adımları</h2>
+            <span class="badge-soft cook-counter-badge" id="cook-step-counter">Adım 1 / 1</span>
+          </div>
+
+          <div class="step-progress-track cook-progress-track" aria-hidden="true">
+            <div class="step-progress-bar" id="cook-step-progress"></div>
+          </div>
+
+          <div class="step-dots" id="cook-step-dots" role="tablist" aria-label="Tarif Adımları"></div>
+
+          <div class="cook-active-card" aria-live="polite">
+            <span class="active-step-badge" id="cook-active-badge">Adım 1</span>
+            <p id="cook-active-text" class="cook-step-text"></p>
+          </div>
+
+          <div id="cook-complete-banner" class="step-complete-banner hidden" aria-live="polite">
+            <strong>Elinize sağlık!</strong> Tüm hazırlık adımlarını tamamladınız, afiyet olsun.
+          </div>
+
+          <div class="step-nav-actions cook-nav-actions">
+            <button type="button" class="btn btn-outline" id="cook-prev-btn">← Önceki Adım</button>
+            <button type="button" class="btn btn-primary" id="cook-next-btn">Sonraki Adım →</button>
+          </div>
+
+          <p class="cook-kbd-hint">İpucu: Klavyenizdeki <strong>←</strong> ve <strong>→</strong> yön tuşlarıyla adımlar arasında hızlıca geçiş yapabilirsiniz.</p>
+        </section>
+
+        <!-- Yan Panel: Malzemeler & Zamanlayıcı -->
+        <aside class="cook-side-panel">
+          <div class="card">
+            <h3>Malzemeler</h3>
+            <ul id="cook-ingredients-list" class="detail-ingredients-list"></ul>
+          </div>
+
+          <div class="card timer-box" id="kitchen-timer-widget">
+            <h3>Mutfak Zamanlayıcısı</h3>
+            <div class="timer-display" id="timer-display">00:00</div>
+            <div class="timer-progress-track">
+              <div class="timer-progress-bar" id="timer-progress-bar"></div>
+            </div>
+            <div class="timer-input-row">
+              <label for="timer-minutes-input">Süre (dk):</label>
+              <input type="number" id="timer-minutes-input" class="form-control form-control-sm" min="1" max="300" value="15" />
+            </div>
+            <div class="timer-buttons">
+              <button type="button" id="timer-start-btn" class="btn btn-primary btn-sm">Başlat</button>
+              <button type="button" id="timer-pause-btn" class="btn btn-soft btn-sm">Duraklat</button>
+              <button type="button" id="timer-reset-btn" class="btn btn-outline btn-sm">Sıfırla</button>
+            </div>
+            <p id="timer-status-text" class="timer-status">Hazır</p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Altın Kaşık — Türk Mutfağı Tarif, Kalori &amp; Akıllı Mutfak Asistanı</span>
+      <a href="index.html" class="cook-footer-link">Ana Sayfaya Dön</a>
+    </div>
+  </footer>
+
+  <!-- MODAL: TARİF TAMAMLANDI — YORUM VE PUANLAMA -->
+  <div id="completion-review-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="completion-modal-title">
+    <div class="modal-backdrop" data-close-modal="completion-review-modal"></div>
+    <div class="modal-dialog modal-sm completion-dialog">
+      <div class="modal-header completion-header">
+        <div class="completion-title-wrap">
+          <div class="completion-emblem" aria-hidden="true">✦</div>
+          <h3 id="completion-modal-title">Elinize sağlık!</h3>
+          <p class="completion-subtitle" id="completion-recipe-title">Tarifi tamamladınız</p>
+        </div>
+        <button type="button" class="btn-close" data-close-modal="completion-review-modal" aria-label="Kapat">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="completion-review-form" class="completion-form" novalidate>
+          <input type="hidden" id="completion-rating-value" value="5" />
+          <div class="star-picker-box">
+            <span class="star-picker-prompt">Bu tarife kaç yıldız verirsiniz?</span>
+            <div class="star-rating-picker" id="completion-star-picker" role="group" aria-label="Yıldız Puanı">
+              <button type="button" class="star-btn active" data-star-value="1" aria-label="1 yıldız" aria-pressed="false">★</button>
+              <button type="button" class="star-btn active" data-star-value="2" aria-label="2 yıldız" aria-pressed="false">★</button>
+              <button type="button" class="star-btn active" data-star-value="3" aria-label="3 yıldız" aria-pressed="false">★</button>
+              <button type="button" class="star-btn active" data-star-value="4" aria-label="4 yıldız" aria-pressed="false">★</button>
+              <button type="button" class="star-btn active" data-star-value="5" aria-label="5 yıldız" aria-pressed="true">★</button>
+            </div>
+            <span class="star-rating-label" id="completion-rating-label">5 / 5 — Harika!</span>
+          </div>
+
+          <div class="form-group">
+            <label for="completion-comment">Deneyiminiz</label>
+            <textarea id="completion-comment" class="form-control" rows="3" placeholder="Nasıl oldu? Küçük bir not bırakın..." maxlength="1000" required></textarea>
+          </div>
+          <div id="completion-review-error" class="form-error hidden"></div>
+          <div class="completion-actions">
+            <button type="button" class="btn btn-outline btn-sm" data-close-modal="completion-review-modal">Şimdi Değil</button>
+            <button type="submit" class="btn btn-primary btn-sm" id="completion-submit-btn">Yorumu Gönder</button>
+          </div>
+        </form>
+
+        <div id="completion-auth-prompt" class="completion-auth-prompt hidden">
+          <p>Yorum bırakmak ve puan vermek için giriş yapın.</p>
+          <div class="completion-actions">
+            <button type="button" class="btn btn-outline btn-sm" data-close-modal="completion-review-modal">Kapat</button>
+            <a href="index.html" class="btn btn-primary btn-sm">Giriş Yap</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/timer.js"></script>
+  <script src="js/cook.js"></script>
+</body>
+</html>

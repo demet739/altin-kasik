@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Altın Kaşık — Türk Mutfağı Tarif, Kalori &amp; Akıllı Mutfak Asistanı</title>
+  <meta name="description" content="Türk mutfağı tarif kataloğu, dolap eşleştirici, alışveriş not defteri, ölçü dönüştürücü ve günlük kalori takipçisi." />
+  <link rel="stylesheet" href="css/styles.css?v=20261231" />
+</head>
+<body>
+  <!-- Üst Bildirim Alanı (Toast) -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Üst Gezinme Çubuğu -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#catalog" class="brand" id="brand-home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="32" height="32" fill="none">
+            <circle cx="18" cy="18" r="17" fill="#F2E8DC" stroke="#C2A886" stroke-width="2" />
+            <ellipse cx="18" cy="13.5" rx="4.2" ry="5.6" fill="#A68966" stroke="#856846" stroke-width="1.2" />
+            <path d="M16.5 11.2c.4-1.2 1.2-1.8 2-2" stroke="#F7F1E8" stroke-width="1.2" stroke-linecap="round" />
+            <rect x="16.8" y="18.6" width="2.4" height="10.2" rx="1.2" fill="#856846" />
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>Altın Kaşık</strong>
+          <small>Akıllı Türk Mutfağı Asistanı</small>
+        </span>
+      </a>
+
+      <button type="button" id="mobile-menu-toggle" class="btn-icon mobile-menu-btn" aria-label="Menüyü Aç/Kapat" aria-expanded="false">
+        <span class="hamburger-lines" aria-hidden="true"></span>
+      </button>
+
+      <nav class="main-nav" id="main-nav" aria-label="Ana Menü">
+        <button type="button" class="nav-link active" data-section="catalog">Tarifler</button>
+        <button type="button" class="nav-link" data-section="fridge">Dolabımda Ne Var?</button>
+        <button type="button" class="nav-link" data-section="notebook">Not Defteri</button>
+        <button type="button" class="nav-link" data-section="converter">Ölçü Dönüştürücü</button>
+        <button type="button" class="nav-link" data-section="calories">Kalori Takibi</button>
+        <button type="button" class="nav-link" data-section="favorites">Favorilerim</button>
+        <button type="button" class="nav-link" data-section="my-recipes">Tariflerim</button>
+        <button type="button" class="nav-link nav-admin hidden" data-section="admin" id="nav-admin-btn">Admin Paneli <span id="nav-admin-pending-badge" class="nav-count-badge hidden">0</span></button>
+      </nav>
+
+      <div class="auth-controls" id="auth-controls">
+        <div id="auth-guest-actions" class="auth-guest-actions">
+          <button type="button" class="btn btn-outline btn-sm" id="open-login-btn">Giriş Yap</button>
+          <button type="button" class="btn btn-primary btn-sm" id="open-register-btn">Kayıt Ol</button>
+        </div>
+        <div id="auth-user-panel" class="auth-user-panel hidden">
+          <div class="user-badge">
+            <span class="user-name" id="user-display-name">Kullanıcı</span>
+            <span class="role-badge" id="user-role-badge">User</span>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" id="logout-btn">Çıkış Yap</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- Kahraman (Hero) Özet Şeridi -->
+    <section class="hero-banner" aria-label="Karşılama">
+      <div class="hero-copy">
+        <span class="hero-pill">Geleneksel Lezzetler &amp; Akıllı Mutfak</span>
+        <h1>Evinizdeki malzemelerle sofranızı planlayın, kalorinizi dengede tutun.</h1>
+        <p>Türk mutfağının sevilen tariflerini porsiyonlara göre ölçekleyin, dolabınızdaki malzemelerle eşleştirin, alışveriş listenizi ve günlük kalorinizi tek yerden yönetin.</p>
+        <div class="hero-actions">
+          <button type="button" class="btn btn-primary" data-jump="fridge">Dolabımı Eşleştir</button>
+          <button type="button" class="btn btn-soft" data-jump="converter">Ölçü Dönüştür</button>
+          <button type="button" class="btn btn-outline" data-jump="my-recipes">Tarif Öner</button>
+        </div>
+      </div>
+      <div class="hero-stats" aria-label="Mutfak Özeti">
+        <div class="stat-box">
+          <span class="stat-value" id="stat-recipe-count">0</span>
+          <span class="stat-label">Seçkin Tarif</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-value" id="stat-category-count">0</span>
+          <span class="stat-label">Kategori</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-value" id="stat-ingredient-count">0</span>
+          <span class="stat-label">Kiler Malzemesi</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. BÖLÜM: TARİF KATALOĞU & ARAMA -->
+    <section id="section-catalog" class="page-section active" aria-labelledby="catalog-heading">
+      <div class="section-header">
+        <div>
+          <h2 id="catalog-heading">Tarif Kataloğu</h2>
+          <p class="section-subtitle">Kategori seçin veya yemek adı ya da malzeme ile canlı arama yapın.</p>
+        </div>
+      </div>
+
+      <div class="catalog-toolbar">
+        <div class="search-box">
+          <label for="catalog-search-input" class="sr-only">Tarif veya malzeme ara</label>
+          <input
+            type="search"
+            id="catalog-search-input"
+            class="form-control"
+            placeholder="Yemek adı veya malzeme ara (ör. mercimek, patlıcan, süt)..."
+            autocomplete="off"
+          />
+        </div>
+        <div id="category-filter-pills" class="category-pills" role="group" aria-label="Kategori Filtreleri">
+          <button type="button" class="pill-btn active" data-category-id="">Tümü</button>
+        </div>
+      </div>
+
+      <div id="catalog-status" class="status-note hidden"></div>
+      <div id="recipe-grid" class="recipe-grid"></div>
+      <div id="catalog-pagination" class="pagination-bar hidden"></div>
+    </section>
+
+    <!-- 2. BÖLÜM: DOLABIMDA NE VAR? -->
+    <section id="section-fridge" class="page-section" aria-labelledby="fridge-heading">
+      <div class="section-header">
+        <div>
+          <h2 id="fridge-heading">Dolabımda Ne Var?</h2>
+          <p class="section-subtitle">Evinizdeki malzemeleri seçin; API üzerinden uygun tarifleri eşleşme yüzdesiyle listeleyelim.</p>
+        </div>
+      </div>
+
+      <div class="card fridge-picker-card">
+        <div class="fridge-controls-top">
+          <div class="search-box">
+            <label for="fridge-ingredient-search" class="sr-only">Malzeme filtrele</label>
+            <input
+              type="search"
+              id="fridge-ingredient-search"
+              class="form-control"
+              placeholder="Malzeme ara (ör. soğan, kıyma, pirinç)..."
+              autocomplete="off"
+            />
+          </div>
+          <div class="fridge-actions">
+            <span class="selected-count-badge" id="fridge-selected-count">0 malzeme seçildi</span>
+            <button type="button" class="btn btn-outline btn-sm" id="fridge-clear-btn">Seçimi Temizle</button>
+            <button type="button" class="btn btn-primary" id="fridge-match-btn">Tarifleri Eşleştir</button>
+          </div>
+        </div>
+
+        <div id="fridge-chips-container" class="ingredient-chips" role="group" aria-label="Kiler Malzemeleri"></div>
+      </div>
+
+      <div id="fridge-results-container" class="fridge-results">
+        <div class="empty-state">
+          <p>Dolabınızdaki malzemeleri yukarıdan seçip <strong>"Tarifleri Eşleştir"</strong> butonuna tıklayın.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. BÖLÜM: ALIŞVERİŞ NOT DEFTERİ -->
+    <section id="section-notebook" class="page-section" aria-labelledby="notebook-heading">
+      <div class="section-header">
+        <div>
+          <h2 id="notebook-heading">Alışveriş Not Defteri</h2>
+          <p class="section-subtitle">Eksik malzemelerinizi tek tek veya tarif detayından tek tıkla listenize ekleyin.</p>
+        </div>
+      </div>
+
+      <div id="notebook-auth-gate" class="card auth-gate-card hidden">
+        <p>Kişisel alışveriş not defterinizi görüntülemek ve düzenlemek için lütfen giriş yapın.</p>
+        <button type="button" class="btn btn-primary" data-open-auth="login">Giriş Yap</button>
+      </div>
+
+      <div id="notebook-workspace" class="notebook-workspace">
+        <form id="notebook-add-form" class="card form-inline-grid" novalidate>
+          <div class="form-group">
+            <label for="notebook-item-name">Malzeme Adı</label>
+            <input type="text" id="notebook-item-name" class="form-control" placeholder="Örn. Kırmızı Mercimek" required maxlength="150" />
+          </div>
+          <div class="form-group">
+            <label for="notebook-item-qty">Miktar</label>
+            <input type="number" id="notebook-item-qty" class="form-control" value="1" min="0.01" step="0.1" required />
+          </div>
+          <div class="form-group">
+            <label for="notebook-item-unit">Birim</label>
+            <input type="text" id="notebook-item-unit" class="form-control" value="adet" placeholder="gram, adet, su bardağı" required maxlength="30" />
+          </div>
+          <div class="form-group form-submit-wrap">
+            <button type="submit" class="btn btn-primary">Listeye Ekle</button>
+          </div>
+        </form>
+
+        <div class="card notebook-list-card">
+          <div class="card-head-row">
+            <h3>Alışveriş Listem</h3>
+            <span class="badge-soft" id="notebook-summary-badge">0 öğe</span>
+          </div>
+          <ul id="notebook-list" class="notebook-list"></ul>
+          <div id="notebook-empty" class="empty-state hidden">
+            <p>Not defteriniz şu an boş. Yukarıdan yeni malzeme ekleyebilir veya bir tarifin eksiklerini aktarabilirsiniz.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. BÖLÜM: MUTFAK ÖLÇÜ DÖNÜŞTÜRÜCÜ -->
+    <section id="section-converter" class="page-section" aria-labelledby="converter-heading">
+      <div class="section-header">
+        <div>
+          <h2 id="converter-heading">Mutfak Ölçü Dönüştürücü</h2>
+          <p class="section-subtitle">Bardak, yemek kaşığı, tatlı kaşığı, gram, mililitre ve litre arasında yoğunluk destekli dönüşüm yapın.</p>
+        </div>
+      </div>
+
+      <div class="converter-layout">
+        <form id="converter-form" class="card converter-card" novalidate>
+          <div class="converter-grid">
+            <div class="form-group">
+              <label for="conv-value">Miktar</label>
+              <input type="number" id="conv-value" class="form-control" value="1" min="0" step="0.1" required />
+            </div>
+
+            <div class="form-group">
+              <label for="conv-ingredient">Malzeme Türü (Yoğunluk)</label>
+              <select id="conv-ingredient" class="form-control">
+                <option value="un">Un (0.55 g/ml)</option>
+                <option value="su">Su (1.00 g/ml)</option>
+                <option value="sut">Süt (1.03 g/ml)</option>
+                <option value="yag">Sıvı Yağ (0.92 g/ml)</option>
+                <option value="seker">Toz Şeker (0.85 g/ml)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="conv-from-unit">Kaynak Birim</label>
+              <select id="conv-from-unit" class="form-control">
+                <option value="bardak" selected>Su Bardağı (200 ml)</option>
+                <option value="yemek_kasigi">Yemek Kaşığı (15 ml)</option>
+                <option value="tatli_kasigi">Tatlı Kaşığı (5 ml)</option>
+                <option value="gram">Gram (g)</option>
+                <option value="ml">Mililitre (ml)</option>
+                <option value="litre">Litre (L)</option>
+              </select>
+            </div>
+
+            <div class="form-group converter-swap-wrap">
+              <button type="button" id="conv-swap-btn" class="btn btn-soft" title="Birimleri Değiştir" aria-label="Kaynak ve hedef birimleri değiştir">⇄ Değiştir</button>
+            </div>
+
+            <div class="form-group">
+              <label for="conv-to-unit">Hedef Birim</label>
+              <select id="conv-to-unit" class="form-control">
+                <option value="gram" selected>Gram (g)</option>
+                <option value="bardak">Su Bardağı (200 ml)</option>
+                <option value="yemek_kasigi">Yemek Kaşığı (15 ml)</option>
+                <option value="tatli_kasigi">Tatlı Kaşığı (5 ml)</option>
+                <option value="ml">Mililitre (ml)</option>
+                <option value="litre">Litre (L)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="converter-actions">
+            <button type="submit" class="btn btn-primary">Hesapla</button>
+          </div>
+
+          <div id="converter-result-box" class="converter-result" aria-live="polite">
+            <span class="result-label">Dönüşüm Sonucu</span>
+            <strong id="conv-result-value">—</strong>
+            <p id="conv-result-desc" class="result-desc">Değer girip "Hesapla" butonuna basın.</p>
+          </div>
+        </form>
+
+        <aside class="card converter-guide">
+          <h3>Standart Mutfak Ölçüleri</h3>
+          <ul class="guide-list">
+            <li><span>1 Su Bardağı</span><strong>200 ml</strong></li>
+            <li><span>1 Yemek Kaşığı</span><strong>15 ml (3 Tatlı Kaşığı)</strong></li>
+            <li><span>1 Tatlı Kaşığı</span><strong>5 ml</strong></li>
+            <li><span>1 Su Bardağı Un</span><strong>~110 gram</strong></li>
+            <li><span>1 Su Bardağı Toz Şeker</span><strong>~170 gram</strong></li>
+            <li><span>1 Su Bardağı Sıvı Yağ</span><strong>~184 gram</strong></li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 5. BÖLÜM: GÜNLÜK KALORİ TAKİPÇİSİ -->
+    <section id="section-calories" class="page-section" aria-labelledby="calories-heading">
+      <div class="section-header">
+        <div>
+          <h2 id="calories-heading">Günlük Kalori Takipçisi</h2>
+          <p class="section-subtitle">Gün içinde tükettiğiniz yemekleri ve porsiyonları kaydedin, toplam kalorinizi takip edin.</p>
+        </div>
+      </div>
+
+      <div id="calories-auth-gate" class="card auth-gate-card hidden">
+        <p>Günlük kalori kayıtlarınızı tutmak için lütfen giriş yapın.</p>
+        <button type="button" class="btn btn-primary" data-open-auth="login">Giriş Yap</button>
+      </div>
+
+      <div id="calories-workspace" class="calories-workspace">
+        <div class="calorie-top-grid">
+          <div class="card calorie-summary-card">
+            <div class="form-group">
+              <label for="calorie-date-input">Tarih Seçin</label>
+              <input type="date" id="calorie-date-input" class="form-control" />
+            </div>
+            <div class="calorie-total-box">
+              <span>Günlük Toplam</span>
+              <strong id="calorie-daily-total">0 kcal</strong>
+              <small id="calorie-entry-count">0 kayıt</small>
+            </div>
+          </div>
+
+          <form id="calorie-add-form" class="card calorie-form-card" novalidate>
+            <h3>Yeni Öğün Ekle</h3>
+            <div class="calorie-form-grid">
+              <div class="form-group">
+                <label for="calorie-recipe-select">Kayıtlı Tariften Seç (İsteğe Bağlı)</label>
+                <select id="calorie-recipe-select" class="form-control">
+                  <option value="">-- Özel Yiyecek Gir --</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="calorie-food-name">Yiyecek / Yemek Adı</label>
+                <input type="text" id="calorie-food-name" class="form-control" placeholder="Örn. Mercimek Çorbası" maxlength="150" />
+              </div>
+              <div class="form-group">
+                <label for="calorie-servings">Porsiyon</label>
+                <input type="number" id="calorie-servings" class="form-control" value="1" min="0.1" step="0.5" required />
+              </div>
+              <div class="form-group">
+                <label for="calorie-kcal">Porsiyon Başına Kalori (kcal)</label>
+                <input type="number" id="calorie-kcal" class="form-control" value="200" min="0" step="1" />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Kalori Kaydı Ekle</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Seçili Günün Öğünleri</h3>
+          <ul id="calorie-entries-list" class="calorie-entries-list"></ul>
+          <div id="calorie-empty" class="empty-state hidden">
+            <p>Bu tarih için henüz kalori kaydı bulunmuyor.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. BÖLÜM: FAVORİLERİM -->
+    <section id="section-favorites" class="page-section" aria-labelledby="favorites-heading">
+      <div class="section-header">
+        <div>
+          <h2 id="favorites-heading">Favori Tariflerim</h2>
+          <p class="section-subtitle">Beğendiğiniz tariflere buradan hızla ulaşabilirsiniz.</p>
+        </div>
+      </div>
+
+      <div id="favorites-auth-gate" class="card auth-gate-card hidden">
+        <p>Favori tariflerinizi görüntülemek için lütfen giriş yapın.</p>
+        <button type="button" class="btn btn-primary" data-open-auth="login">Giriş Yap</button>
+      </div>
+
+      <div id="favorites-workspace">
+        <div id="favorites-grid" class="recipe-grid"></div>
+        <div id="favorites-empty" class="empty-state hidden">
+          <p>Henüz favori tarif eklemediniz. Tarif kartlarındaki kalp simgesine tıklayarak favorilerinize ekleyebilirsiniz.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6.5 BÖLÜM: TARİFLERİM & KULLANICI TARİF ÖNERME -->
+    <section id="section-my-recipes" class="page-section" aria-labelledby="my-recipes-heading">
+      <div class="section-header">
+        <div>
+          <h2 id="my-recipes-heading">Tariflerim &amp; Tarif Öner</h2>
+          <p class="section-subtitle">Kendi tarifinizi paylaşın; yönetici onayından sonra tüm kullanıcıların kataloğunda yayınlansın.</p>
+        </div>
+      </div>
+
+      <div id="my-recipes-auth-gate" class="card auth-gate-card hidden">
+        <p>Kendi tarifinizi önermek ve gönderdiğiniz tariflerin onay durumunu takip etmek için lütfen giriş yapın.</p>
+        <button type="button" class="btn btn-primary" data-open-auth="login">Giriş Yap</button>
+      </div>
+
+      <div id="my-recipes-workspace" class="my-recipes-workspace">
+        <form id="user-recipe-form" class="card admin-form-card" novalidate>
+          <div class="card-head-row">
+            <h3 id="user-recipe-form-title">Tarif Öner / Kendi Tarifini Ekle</h3>
+            <div class="detail-badges-row">
+              <span class="badge-soft">Otomatik İnceleme</span>
+              <button type="button" class="btn btn-outline btn-sm hidden" id="user-recipe-cancel-edit">Düzenlemeyi İptal Et</button>
+            </div>
+          </div>
+          <input type="hidden" id="user-recipe-id" />
+          <p class="submission-hint">Eklediğiniz veya düzelttiğiniz tarifler <strong>Beklemede</strong> olarak kaydedilir ve yaklaşık <strong>1 dakika içinde</strong> otomatik incelenir. Malzeme alanından listeden seçebilir ya da listede olmayan yeni malzemeleri doğrudan yazabilirsiniz.</p>
+
+          <div class="admin-form-grid">
+            <div class="form-group">
+              <label for="user-recipe-title">Yemek / Tarif Adı</label>
+              <input type="text" id="user-recipe-title" class="form-control" placeholder="Örn. Anne Usulü Mücver" required maxlength="150" />
+            </div>
+            <div class="form-group">
+              <label for="user-recipe-category">Kategori</label>
+              <select id="user-recipe-category" class="form-control" required></select>
+            </div>
+            <div class="form-group">
+              <label for="user-recipe-prep">Hazırlık (dk)</label>
+              <input type="number" id="user-recipe-prep" class="form-control" value="15" min="0" required />
+            </div>
+            <div class="form-group">
+              <label for="user-recipe-cook">Pişirme (dk)</label>
+              <input type="number" id="user-recipe-cook" class="form-control" value="25" min="0" required />
+            </div>
+            <div class="form-group">
+              <label for="user-recipe-servings">Porsiyon</label>
+              <input type="number" id="user-recipe-servings" class="form-control" value="4" min="1" required />
+            </div>
+            <div class="form-group">
+              <label for="user-recipe-calories">Porsiyon Kalori (kcal)</label>
+              <input type="number" id="user-recipe-calories" class="form-control" value="240" min="0" required />
+            </div>
+            <div class="form-group full-span">
+              <label for="user-recipe-image">Görsel Ekle (Bilgisayardan Seç veya URL Gir — İsteğe Bağlı)</label>
+              <div class="image-picker-group">
+                <div class="image-picker-row">
+                  <input type="text" id="user-recipe-image" class="form-control" placeholder="https://... veya bilgisayardan dosya seçin" maxlength="500" />
+                  <input type="file" id="user-recipe-image-file" class="sr-only" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" />
+                  <label for="user-recipe-image-file" class="btn btn-soft btn-sm image-pick-btn">📁 Bilgisayardan Seç</label>
+                  <button type="button" id="user-recipe-image-clear" class="btn btn-outline btn-sm hidden">Kaldır</button>
+                </div>
+                <span id="user-recipe-image-status" class="image-upload-status hidden"></span>
+                <div id="user-recipe-image-preview" class="image-preview-box hidden">
+                  <img id="user-recipe-image-preview-img" alt="Seçilen tarif görseli önizlemesi" />
+                </div>
+              </div>
+            </div>
+            <div class="form-group full-span">
+              <label for="user-recipe-desc">Kısa Açıklama</label>
+              <textarea id="user-recipe-desc" class="form-control" rows="2" placeholder="Tarifi kısaca tanıtın..." required maxlength="500"></textarea>
+            </div>
+            <div class="form-group full-span">
+              <label for="user-recipe-instructions">Yapılış Adımları (Her adımı yeni satırda yazın)</label>
+              <textarea id="user-recipe-instructions" class="form-control" rows="5" placeholder="1. Malzemeleri hazırlayın.&#10;2. Uygun tencerede pişirin.&#10;3. Sıcak servis edin." required maxlength="6000"></textarea>
+            </div>
+          </div>
+
+          <div class="admin-ingredients-builder">
+            <div class="card-head-row">
+              <h4>Tarif Malzemeleri</h4>
+              <button type="button" class="btn btn-soft btn-sm" id="user-add-ingredient-row">+ Malzeme Satırı Ekle</button>
+            </div>
+            <p class="muted-note">Listede olmayan bir malzeme eklemek için adını kutuya doğrudan yazmanız yeterlidir; sistem otomatik kaydeder.</p>
+            <div id="user-recipe-ingredients-rows" class="ingredient-rows-list"></div>
+          </div>
+
+          <div class="form-actions-right">
+            <button type="submit" class="btn btn-primary" id="user-recipe-submit-btn">Onaya Gönder</button>
+          </div>
+        </form>
+
+        <div class="card">
+          <div class="card-head-row">
+            <h3>Eklediğim Tarifler ve Durumları</h3>
+            <span class="badge-soft" id="my-recipes-summary-badge">0 tarif</span>
+          </div>
+          <div id="my-recipes-list" class="my-recipes-grid"></div>
+          <div id="my-recipes-empty" class="empty-state hidden">
+            <p>Henüz önerdiğiniz bir tarif bulunmuyor. Yukarıdaki formu kullanarak ilk tarifinizi gönderebilirsiniz.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. BÖLÜM: ADMİN YÖNETİM PANELİ (Sadece Admin Rolü) -->
+    <section id="section-admin" class="page-section hidden" aria-labelledby="admin-heading">
+      <div class="section-header">
+        <div>
+          <h2 id="admin-heading">Admin Yönetim Paneli</h2>
+          <p class="section-subtitle">Kullanıcıların önerdiği tarifleri onaylayın; tarif, kategori ve kiler malzemelerini yönetin.</p>
+        </div>
+      </div>
+
+      <div class="admin-tabs" role="tablist">
+        <button type="button" class="pill-btn active" data-admin-tab="recipes">Tarif Yönetimi</button>
+        <button type="button" class="pill-btn" data-admin-tab="pending">Onay Bekleyen Tarifler <span id="admin-pending-count" class="tab-count-badge">0</span></button>
+        <button type="button" class="pill-btn" data-admin-tab="categories">Kategori Yönetimi</button>
+        <button type="button" class="pill-btn" data-admin-tab="ingredients">Malzeme Yönetimi</button>
+      </div>
+
+      <!-- Admin: Onay Bekleyen Tarifler -->
+      <div id="admin-panel-pending" class="admin-panel hidden">
+        <div class="card">
+          <div class="card-head-row">
+            <h3>Onay Bekleyen Kullanıcı Tarifleri</h3>
+            <span class="badge-soft" id="admin-pending-summary-text">0 bekleyen</span>
+          </div>
+          <div id="admin-pending-list" class="pending-recipes-list"></div>
+          <div id="admin-pending-empty" class="empty-state hidden">
+            <p>Şu anda onay bekleyen yeni kullanıcı tarifi bulunmuyor.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Admin: Tarif Yönetimi -->
+      <div id="admin-panel-recipes" class="admin-panel active">
+        <form id="admin-recipe-form" class="card admin-form-card" novalidate>
+          <div class="card-head-row">
+            <h3 id="admin-recipe-form-title">Yeni Tarif Ekle</h3>
+            <button type="button" class="btn btn-outline btn-sm hidden" id="admin-recipe-cancel-edit">Düzenlemeyi İptal Et</button>
+          </div>
+          <input type="hidden" id="admin-recipe-id" />
+
+          <div class="admin-form-grid">
+            <div class="form-group">
+              <label for="admin-recipe-title">Tarif Adı</label>
+              <input type="text" id="admin-recipe-title" class="form-control" required maxlength="150" />
+            </div>
+            <div class="form-group">
+              <label for="admin-recipe-category">Kategori</label>
+              <select id="admin-recipe-category" class="form-control" required></select>
+            </div>
+            <div class="form-group">
+              <label for="admin-recipe-prep">Hazırlık (dk)</label>
+              <input type="number" id="admin-recipe-prep" class="form-control" value="15" min="0" required />
+            </div>
+            <div class="form-group">
+              <label for="admin-recipe-cook">Pişirme (dk)</label>
+              <input type="number" id="admin-recipe-cook" class="form-control" value="30" min="0" required />
+            </div>
+            <div class="form-group">
+              <label for="admin-recipe-servings">Porsiyon</label>
+              <input type="number" id="admin-recipe-servings" class="form-control" value="4" min="1" required />
+            </div>
+            <div class="form-group">
+              <label for="admin-recipe-calories">Porsiyon Kalori (kcal)</label>
+              <input type="number" id="admin-recipe-calories" class="form-control" value="250" min="0" required />
+            </div>
+            <div class="form-group full-span">
+              <label for="admin-recipe-image">Görsel Ekle (Bilgisayardan Seç veya URL Gir — İsteğe Bağlı)</label>
+              <div class="image-picker-group">
+                <div class="image-picker-row">
+                  <input type="text" id="admin-recipe-image" class="form-control" placeholder="https://... veya bilgisayardan dosya seçin" maxlength="500" />
+                  <input type="file" id="admin-recipe-image-file" class="sr-only" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" />
+                  <label for="admin-recipe-image-file" class="btn btn-soft btn-sm image-pick-btn">📁 Bilgisayardan Seç</label>
+                  <button type="button" id="admin-recipe-image-clear" class="btn btn-outline btn-sm hidden">Kaldır</button>
+                </div>
+                <span id="admin-recipe-image-status" class="image-upload-status hidden"></span>
+                <div id="admin-recipe-image-preview" class="image-preview-box hidden">
+                  <img id="admin-recipe-image-preview-img" alt="Seçilen tarif görseli önizlemesi" />
+                </div>
+              </div>
+            </div>
+            <div class="form-group full-span">
+              <label for="admin-recipe-desc">Kısa Açıklama</label>
+              <textarea id="admin-recipe-desc" class="form-control" rows="2" required maxlength="500"></textarea>
+            </div>
+            <div class="form-group full-span">
+              <label for="admin-recipe-instructions">Hazırlanış Adımları</label>
+              <textarea id="admin-recipe-instructions" class="form-control" rows="4" required maxlength="6000"></textarea>
+            </div>
+          </div>
+
+          <div class="admin-ingredients-builder">
+            <div class="card-head-row">
+              <h4>Tarif Malzemeleri</h4>
+              <button type="button" class="btn btn-soft btn-sm" id="admin-add-ingredient-row">+ Malzeme Satırı Ekle</button>
+            </div>
+            <p class="muted-note">Katalogdan seçebilir veya yeni bir malzeme adını doğrudan yazabilirsiniz.</p>
+            <div id="admin-recipe-ingredients-rows" class="ingredient-rows-list"></div>
+          </div>
+
+          <div class="form-actions-right">
+            <button type="submit" class="btn btn-primary" id="admin-recipe-submit-btn">Tarifi Kaydet</button>
+          </div>
+        </form>
+
+        <div class="card">
+          <h3>Mevcut Tarifler</h3>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Başlık</th>
+                  <th>Kategori</th>
+                  <th>Porsiyon</th>
+                  <th>Kalori</th>
+                  <th>İşlemler</th>
+                </tr>
+              </thead>
+              <tbody id="admin-recipes-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Admin: Kategori Yönetimi -->
+      <div id="admin-panel-categories" class="admin-panel hidden">
+        <form id="admin-category-form" class="card admin-form-card" novalidate>
+          <div class="card-head-row">
+            <h3 id="admin-category-form-title">Yeni Kategori Ekle</h3>
+            <button type="button" class="btn btn-outline btn-sm hidden" id="admin-category-cancel-edit">İptal</button>
+          </div>
+          <input type="hidden" id="admin-category-id" />
+          <div class="admin-form-grid">
+            <div class="form-group">
+              <label for="admin-category-name">Kategori Adı</label>
+              <input type="text" id="admin-category-name" class="form-control" required maxlength="80" />
+            </div>
+            <div class="form-group">
+              <label for="admin-category-desc">Açıklama</label>
+              <input type="text" id="admin-category-desc" class="form-control" maxlength="400" />
+            </div>
+          </div>
+          <div class="form-actions-right">
+            <button type="submit" class="btn btn-primary">Kategoriyi Kaydet</button>
+          </div>
+        </form>
+
+        <div class="card">
+          <h3>Mevcut Kategoriler</h3>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Ad</th>
+                  <th>Slug</th>
+                  <th>Tarif Sayısı</th>
+                  <th>İşlemler</th>
+                </tr>
+              </thead>
+              <tbody id="admin-categories-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Admin: Malzeme Yönetimi -->
+      <div id="admin-panel-ingredients" class="admin-panel hidden">
+        <form id="admin-ingredient-form" class="card admin-form-card" novalidate>
+          <div class="card-head-row">
+            <h3 id="admin-ingredient-form-title">Yeni Malzeme Ekle</h3>
+            <button type="button" class="btn btn-outline btn-sm hidden" id="admin-ingredient-cancel-edit">İptal</button>
+          </div>
+          <input type="hidden" id="admin-ingredient-id" />
+          <div class="admin-form-grid">
+            <div class="form-group">
+              <label for="admin-ingredient-name">Malzeme Adı</label>
+              <input type="text" id="admin-ingredient-name" class="form-control" required maxlength="100" />
+            </div>
+            <div class="form-group">
+              <label for="admin-ingredient-unit">Varsayılan Birim</label>
+              <input type="text" id="admin-ingredient-unit" class="form-control" value="gram" required maxlength="30" />
+            </div>
+            <div class="form-group">
+              <label for="admin-ingredient-kcal">100g Kalori (kcal)</label>
+              <input type="number" id="admin-ingredient-kcal" class="form-control" value="100" min="0" step="0.1" required />
+            </div>
+          </div>
+          <div class="form-actions-right">
+            <button type="submit" class="btn btn-primary">Malzemeyi Kaydet</button>
+          </div>
+        </form>
+
+        <div class="card">
+          <h3>Mevcut Malzemeler</h3>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Malzeme</th>
+                  <th>Varsayılan Birim</th>
+                  <th>100g Kalori</th>
+                  <th>İşlemler</th>
+                </tr>
+              </thead>
+              <tbody id="admin-ingredients-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Altın Kaşık — Türk Mutfağı Tarif, Kalori &amp; Akıllı Mutfak Asistanı</span>
+      <span>RESTful API ile Güçlendirilmiş Saf HTML / CSS / JS Arayüzü</span>
+    </div>
+  </footer>
+
+  <!-- MODAL: KİMLİK DOĞRULAMA (GİRİŞ / KAYIT) -->
+  <div id="auth-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="modal-backdrop" data-close-modal="auth-modal"></div>
+    <div class="modal-dialog modal-sm">
+      <div class="modal-header">
+        <h3 id="auth-modal-title">Hesabınıza Giriş Yapın</h3>
+        <button type="button" class="btn-close" data-close-modal="auth-modal" aria-label="Kapat">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="auth-tabs">
+          <button type="button" class="pill-btn active" id="tab-login-btn">Giriş Yap</button>
+          <button type="button" class="pill-btn" id="tab-register-btn">Kayıt Ol</button>
+        </div>
+
+        <form id="login-form" class="auth-form" novalidate>
+          <div class="form-group">
+            <label for="login-email">E-posta</label>
+            <input type="email" id="login-email" class="form-control" placeholder="ornek@mutfak.com" required />
+          </div>
+          <div class="form-group">
+            <label for="login-password">Şifre</label>
+            <input type="password" id="login-password" class="form-control" placeholder="••••••••" required minlength="6" />
+          </div>
+          <div id="login-error" class="form-error hidden"></div>
+          <button type="submit" class="btn btn-primary btn-block">Giriş Yap</button>
+        </form>
+
+        <form id="register-form" class="auth-form hidden" novalidate>
+          <div class="form-group">
+            <label for="register-fullname">Ad Soyad</label>
+            <input type="text" id="register-fullname" class="form-control" placeholder="Ayşe Yılmaz" required minlength="2" maxlength="120" />
+          </div>
+          <div class="form-group">
+            <label for="register-email">E-posta</label>
+            <input type="email" id="register-email" class="form-control" placeholder="ayse@mutfak.com" required />
+          </div>
+          <div class="form-group">
+            <label for="register-password">Şifre</label>
+            <input type="password" id="register-password" class="form-control" placeholder="En az 6 karakter" required minlength="6" />
+          </div>
+          <div id="register-error" class="form-error hidden"></div>
+          <button type="submit" class="btn btn-primary btn-block">Kayıt Ol</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: TARİF DETAYI, PORSİYON ÖLÇEKLEME, ZAMANLAYICI & YORUMLAR -->
+  <div id="recipe-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+    <div class="modal-backdrop" data-close-modal="recipe-modal"></div>
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <div>
+          <div class="detail-badges-row">
+            <span class="badge-soft" id="detail-category">Kategori</span>
+            <span class="status-badge hidden" id="detail-approval-badge">Beklemede</span>
+          </div>
+          <h3 id="detail-title">Tarif Adı</h3>
+          <p id="detail-review-note" class="detail-review-note hidden"></p>
+        </div>
+        <button type="button" class="btn-close" data-close-modal="recipe-modal" aria-label="Kapat">&times;</button>
+      </div>
+
+      <div class="modal-body detail-body">
+        <div class="detail-hero-row">
+          <div class="detail-visual" id="detail-visual"></div>
+          <div class="detail-meta-panel">
+            <p id="detail-description" class="detail-description"></p>
+            <div class="detail-metrics">
+              <div class="metric-chip"><span>Hazırlık</span><strong id="detail-prep">0 dk</strong></div>
+              <div class="metric-chip"><span>Pişirme</span><strong id="detail-cook">0 dk</strong></div>
+              <div class="metric-chip"><span>Puan</span><strong id="detail-rating">0.0 ★</strong></div>
+            </div>
+
+            <!-- Dinamik Porsiyon Ayarlayıcı -->
+            <div class="portion-box">
+              <div class="portion-controls">
+                <span>Porsiyon Sayısı:</span>
+                <div class="stepper">
+                  <button type="button" id="portion-dec-btn" class="stepper-btn" aria-label="Porsiyonu azalt">−</button>
+                  <strong id="detail-current-servings">4</strong>
+                  <button type="button" id="portion-inc-btn" class="stepper-btn" aria-label="Porsiyonu artır">+</button>
+                </div>
+              </div>
+              <div class="portion-calories">
+                <span>Kişi başı: <strong id="detail-kcal-per-serving">0 kcal</strong></span>
+                <span>Toplam: <strong id="detail-kcal-total">0 kcal</strong></span>
+              </div>
+            </div>
+
+            <div class="detail-quick-actions">
+              <button type="button" class="btn btn-primary btn-sm" id="detail-eat-today-btn">Bugün Yedim (Kaloriye Ekle)</button>
+              <button type="button" class="btn btn-soft btn-sm" id="detail-add-missing-btn">Eksikleri Not Defterine Ekle</button>
+              <button type="button" class="btn btn-outline btn-sm" id="detail-fav-btn">♡ Favorilere Ekle</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="detail-two-col">
+          <!-- Malzemeler -->
+          <div class="detail-box">
+            <h4>Malzemeler</h4>
+            <ul id="detail-ingredients-list" class="detail-ingredients-list"></ul>
+          </div>
+
+          <!-- Yerleşik Mutfak Zamanlayıcısı -->
+          <div class="detail-box timer-box" id="kitchen-timer-widget">
+            <h4>Mutfak Zamanlayıcısı</h4>
+            <div class="timer-display" id="timer-display">00:00</div>
+            <div class="timer-progress-track">
+              <div class="timer-progress-bar" id="timer-progress-bar"></div>
+            </div>
+            <div class="timer-input-row">
+              <label for="timer-minutes-input">Süre (dk):</label>
+              <input type="number" id="timer-minutes-input" class="form-control form-control-sm" min="1" max="300" value="15" />
+            </div>
+            <div class="timer-buttons">
+              <button type="button" id="timer-start-btn" class="btn btn-primary btn-sm">Başlat</button>
+              <button type="button" id="timer-pause-btn" class="btn btn-soft btn-sm">Duraklat</button>
+              <button type="button" id="timer-reset-btn" class="btn btn-outline btn-sm">Sıfırla</button>
+            </div>
+            <p id="timer-status-text" class="timer-status">Hazır</p>
+          </div>
+        </div>
+
+        <!-- Hazırlanışı: Yeni Sayfada Adım Adım Pişirme Modu -->
+        <div class="detail-box cooking-launch-card">
+          <div class="cooking-launch-copy">
+            <div class="stepper-header-row">
+              <h4>Hazırlanış Adımları</h4>
+              <span class="badge-soft" id="detail-step-count-badge">0 adım</span>
+            </div>
+            <p id="detail-first-step-preview" class="cooking-launch-preview">Detaylı yapılış adımlarını rahatça takip etmek için adım adım pişirme ekranını açın.</p>
+          </div>
+          <a href="#" id="open-cooking-page-btn" class="btn btn-primary" target="_blank" rel="noopener">Adım Adım Pişirmeye Başla ↗</a>
+        </div>
+
+        <!-- Puan & Yorumlar -->
+        <div class="detail-box">
+          <h4>Değerlendirmeler ve Yorumlar</h4>
+          <form id="review-form" class="review-form" novalidate>
+            <div class="review-form-row">
+              <div class="form-group">
+                <label for="review-rating">Puanınız</label>
+                <select id="review-rating" class="form-control">
+                  <option value="5">5 ★ — Harika</option>
+                  <option value="4">4 ★ — Çok İyi</option>
+                  <option value="3">3 ★ — İyi</option>
+                  <option value="2">2 ★ — Orta</option>
+                  <option value="1">1 ★ — Geliştirilmeli</option>
+                </select>
+              </div>
+              <div class="form-group review-comment-group">
+                <label for="review-comment">Yorumunuz</label>
+                <input type="text" id="review-comment" class="form-control" placeholder="Tarif hakkındaki düşüncelerinizi paylaşın..." maxlength="1000" required />
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm">Gönder</button>
+            </div>
+          </form>
+          <p id="review-auth-hint" class="muted-note hidden">Puan vermek ve yorum yazmak için giriş yapmalısınız.</p>
+          <ul id="detail-reviews-list" class="reviews-list"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: TARİF TAMAMLANDI — YORUM VE PUANLAMA -->
+  <div id="completion-review-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="completion-modal-title">
+    <div class="modal-backdrop" data-close-modal="completion-review-modal"></div>
+    <div class="modal-dialog modal-sm completion-dialog">
+      <div class="modal-header completion-header">
+        <div class="completion-title-wrap">
+          <div class="completion-emblem" aria-hidden="true">✦</div>
+          <h3 id="completion-modal-title">Elinize sağlık!</h3>
+          <p class="completion-subtitle" id="completion-recipe-title">Tarifi tamamladınız</p>
+        </div>
+        <button type="button" class="btn-close" data-close-modal="completion-review-modal" aria-label="Kapat">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="completion-review-form" class="completion-form" novalidate>
+          <input type="hidden" id="completion-rating-value" value="5" />
+          <div class="star-picker-box">
+            <span class="star-picker-prompt">Bu tarife kaç yıldız verirsiniz?</span>
+            <div class="star-rating-picker" id="completion-star-picker" role="group" aria-label="Yıldız Puanı">
+              <button type="button" class="star-btn active" data-star-value="1" aria-label="1 yıldız" aria-pressed="false">★</button>
+              <button type="button" class="star-btn active" data-star-value="2" aria-label="2 yıldız" aria-pressed="false">★</button>
+              <button type="button" class="star-btn active" data-star-value="3" aria-label="3 yıldız" aria-pressed="false">★</button>
+              <button type="button" class="star-btn active" data-star-value="4" aria-label="4 yıldız" aria-pressed="false">★</button>
+              <button type="button" class="star-btn active" data-star-value="5" aria-label="5 yıldız" aria-pressed="true">★</button>
+            </div>
+            <span class="star-rating-label" id="completion-rating-label">5 / 5 — Harika!</span>
+          </div>
+
+          <div class="form-group">
+            <label for="completion-comment">Deneyiminiz</label>
+            <textarea id="completion-comment" class="form-control" rows="3" placeholder="Nasıl oldu? Küçük bir not bırakın..." maxlength="1000" required></textarea>
+          </div>
+          <div id="completion-review-error" class="form-error hidden"></div>
+          <div class="completion-actions">
+            <button type="button" class="btn btn-outline btn-sm" data-close-modal="completion-review-modal">Şimdi Değil</button>
+            <button type="submit" class="btn btn-primary btn-sm" id="completion-submit-btn">Yorumu Gönder</button>
+          </div>
+        </form>
+
+        <div id="completion-auth-prompt" class="completion-auth-prompt hidden">
+          <p>Yemeğin nasıl olduğunu paylaşmak ve puan vermek için giriş yapın.</p>
+          <div class="completion-actions">
+            <button type="button" class="btn btn-outline btn-sm" data-close-modal="completion-review-modal">Kapat</button>
+            <button type="button" class="btn btn-primary btn-sm" id="completion-open-login-btn">Giriş Yap</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <datalist id="ingredients-datalist"></datalist>
+
+  <script src="js/api.js?v=20261231"></script>
+  <script src="js/timer.js?v=20261231"></script>
+  <script src="js/converter.js?v=20261231"></script>
+  <script src="js/app.js?v=20261231"></script>
+</body>
+</html>
