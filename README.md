@@ -82,10 +82,30 @@ Tarif fotoğrafları `Frontend/assets/` altında yerel olarak sunulur. Görsel y
 ## Ekran Görüntüleri
 
 ### Masaüstü Görünüm
-> *Ekran görüntüleri `docs/screenshots/` klasörüne eklendikten sonra burada görüntülenecektir (ör. Katalog, Dolabımda Ne Var?, Adım Adım Pişirme Modu, Admin Paneli).*
+
+#### Ana Sayfa ve Tarif Kataloğu
+![Altın Kaşık Ana Sayfa ve Tarif Kataloğu](docs/screenshots/yemeksitesi1.png)
+
+#### Tarif Kartları
+![Altın Kaşık Tarif Kartları](docs/screenshots/yemeksitesi2.png)
+
+#### Dolabımda Ne Var? (Malzeme Seçici)
+![Dolabımda Ne Var Malzeme Seçici](docs/screenshots/yemeksitesi3.png)
+
+#### Mutfak Ölçü Dönüştürücü
+![Mutfak Ölçü Dönüştürücü](docs/screenshots/yemeksitesi4.png)
+
+#### Günlük Kalori Takipçisi
+![Günlük Kalori Takipçisi](docs/screenshots/yemeksitesi5.png)
+
+#### Tarif Öner / Kendi Tarifini Ekle (Üst Bölüm)
+![Tarif Öner Formu ve Dosyadan Görsel Seçme](docs/screenshots/yemeksitesi6.png)
+
+#### Tarif Malzemeleri ve Eklediğim Tarifler
+![Tarif Malzemeleri ve Eklediğim Tarifler](docs/screenshots/yemeksitesi7.png)
 
 ### Mobil Görünüm
-> *Mobil (`375px`) ekran görüntüleri `docs/screenshots/` klasörüne eklendikten sonra burada görüntülenecektir.*
+> *Mobil (`375px`) ekran görüntüsü henüz `docs/screenshots/` klasörüne eklenmemiştir; eklendiğinde burada görüntülenecektir.*
 
 ---
 
