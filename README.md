@@ -1,7 +1,9 @@
 # Altın Kaşık — Türk Mutfağı Tarif, Kalori Takip ve Akıllı Mutfak Asistanı
 
-- **Canlı Demo (Frontend):** [Çok yakında — deploy sonrası güncellenecektir](https://example.com/altin-kasik)
-- **Canlı API / Swagger:** [Çok yakında — deploy sonrası güncellenecektir](https://example.com/altin-kasik-api/swagger)
+- **Canlı Demo (Frontend):** [https://altin-kasik.onrender.com](https://altin-kasik.onrender.com)
+- **Canlı API / Swagger:** [https://altin-kasik.onrender.com/swagger](https://altin-kasik.onrender.com/swagger)
+
+> *Not: Ücretsiz sunucu ilk açılışta uyku modundan 30–60 saniye içinde uyanır.*
 
 **Altın Kaşık**, C# / ASP.NET Core **N-Tier (Katmanlı Mimari)** ve saf **HTML / CSS / JavaScript** arayüzü ile geliştirilmiş, şampanya/krem pastel temalı modern bir Türk mutfağı tarif, kalori takip ve akıllı mutfak asistanı web uygulamasıdır.
 
