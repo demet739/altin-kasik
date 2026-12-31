@@ -1,0 +1,70 @@
+# Altın Kaşık — Türk Mutfağı Tarif, Kalori Takip ve Akıllı Mutfak Asistanı
+
+**Altın Kaşık**, C# / ASP.NET Core **N-Tier (Katmanlı Mimari)** ve saf **HTML / CSS / JavaScript** arayüzü ile geliştirilmiş, şampanya/krem pastel temalı modern bir Türk mutfağı tarif, kalori takip ve akıllı mutfak asistanı web uygulamasıdır.
+
+---
+
+## Mimari Yapı
+
+- **`Entity/`**: Veritabanı varlık modelleri (`AppUser`, `Category`, `Ingredient`, `Recipe`, `RecipeApprovalStatus`, `RecipeIngredient`, `RecipeReview`, `FavoriteRecipe`, `ShoppingNotebookItem`, `CalorieLogEntry`).
+- **`DataAccess/`**: EF Core `AppDbContext`, `AppDbContextFactory`, Generic Repository (`IRepository<T>`, `Repository<T>`), SQLite yapılandırması, Code-First Migrations ve idempotent `DbSeeder`.
+- **`Business/`**: DTO modelleri (`DTOs/`), FluentValidation doğrulayıcıları (`Validators/`), özel istisna sınıfları (`Exceptions/`) ve iş mantığı servisleri (`Services/`).
+- **`API/`**: RESTful Controller'lar, ASP.NET Core Identity + JWT Bearer (`SecurityStamp` tabanlı çıkış iptali), rol tabanlı yetkilendirme (`Admin` / `User`), `GlobalExceptionMiddleware`, `ValidationFilter`, CORS, Swagger/OpenAPI ve `Frontend/` statik dosya sunumu.
+- **`Frontend/`**: Doğrudan veritabanına bağlanmadan yalnızca RESTful API (`Frontend/js/api.js`) üzerinden haberleşen, masaüstü ve mobil uyumlu saf HTML / CSS / JavaScript arayüzü.
+- **`Business.Tests/`**: Business katmanını kapsayan xUnit birim testleri.
+
+---
+
+## Öne Çıkan Özellikler
+
+- **Tarif Kataloğu & Arama:** 6 kategori (`Çorbalar`, `Ana Yemekler`, `Zeytinyağlılar`, `Mezeler`, `Hamur İşleri`, `Tatlılar`), 56 kiler malzemesi, 23 Türk mutfağı tarifi, gerçek yemek fotoğrafları (`Frontend/assets/` + `fallback-recipe.svg`), canlı yemek/malzeme arama, dinamik porsiyon ölçekleme ve kişi başı kalori hesabı.
+- **Adım Adım Tarif Sihirbazı (Stepper):** Tarif detayında aktif adımı büyük gösteren, ilerleme çubuğu, tıklanabilir adım noktaları, **Önceki Adım / Sonraki Adım** ve son adımda **Tarifi Tamamla** butonları.
+- **Pişirme Sonrası Yorum & Puanlama:** Stepper tamamlandığında açılan şampanya temalı *"Elinize sağlık!"* modalı üzerinden 1–5 yıldız ve yorum gönderme (kayıt sonrası tarif yorumları anında güncellenir).
+- **Dolabımda Ne Var?:** Evdeki malzemeleri seçerek eşleşme yüzdesine (`%`) göre tarif önerme ve eksik malzemeleri listeleme.
+- **Alışveriş Not Defteri:** Manuel veya tarif/eşleştirme ekranından tek tıkla eksik malzeme ekleme, *"alındı"* olarak işaretleme ve silme.
+- **Mutfak Ölçü Dönüştürücü:** Bardak, yemek kaşığı, tatlı kaşığı, gram, mililitre ve litre arasında yoğunluk destekli dönüşüm (`un`, `su`, `süt`, `sıvı yağ`, `toz şeker`).
+- **Mutfak Zamanlayıcısı:** Tarif detayına gömülü Başlat / Duraklat / Sıfırla özellikli zamanlayıcı.
+- **Günlük Kalori Takipçisi:** Tariften veya özel yiyecek olarak öğün ekleme ve tarih bazlı günlük toplam kalori takibi.
+- **Favorilerim:** Beğenilen tarifleri kaydetme ve tek tıkla erişme.
+- **Kullanıcı Tarif Önerme & Admin Onay Süreci:** Giriş yapmış kullanıcılar **"Tariflerim"** sekmesinden yeni tarif önerebilir (`Pending / Beklemede`). Tarif, Admin onaylayana kadar genel katalogda görünmez. Admin panelindeki **"Onay Bekleyen Tarifler"** sekmesinden onaylama (`Approved`), reddetme (`Rejected`) veya silme yapılabilir.
+- **Admin Yönetim Paneli:** Yalnızca `Admin` rolüne açık tarif, kategori, malzeme CRUD ve kullanıcı tarif onay yönetimi.
+
+---
+
+## Kurulum ve Çalıştırma
+
+### 1. Yapılandırma
+Proje kökünde hassas bilgiler kaynak koda gömülmez. Yeni bir ortamda `API/appsettings.example.json` şablonunu kopyalayıp `API/appsettings.Development.json` (veya ortam değişkenleri) olarak oluşturun ve `CHANGE_ME*` alanlarını gerçek değerlerle doldurun:
+
+- `ConnectionStrings:DefaultConnection` (varsayılan yerelde SQLite: `Data Source=yemeksitesi.db`)
+- `Jwt:Key` (en az 32 baytlık güçlü gizli anahtar)
+- `SeedData:AdminEmail`, `SeedData:AdminPassword`, `SeedData:UserEmail`, `SeedData:UserPassword`
+
+*(Yerel geliştirme dosyası olan `API/appsettings.Development.json` `.gitignore` kapsamındadır.)*
+
+### 2. Derleme ve Testler
+```powershell
+dotnet build yemeksitesiprojem.sln
+dotnet test yemeksitesiprojem.sln
+```
+
+### 3. Veritabanı ve Uygulamayı Başlatma
+Uygulama ilk açılışta EF Core migration'larını ve idempotent `DbSeeder` verilerini otomatik çalıştırır:
+```powershell
+dotnet run --project API
+```
+
+İsterseniz migration komutlarını manuel de çalıştırabilirsiniz:
+```powershell
+dotnet ef migrations add <MigrationAdi> --project DataAccess --startup-project API
+dotnet ef database update --project DataAccess --startup-project API
+```
+
+### 4. Adresler
+- **Web Arayüzü (Altın Kaşık):** http://localhost:5080
+- **Swagger / OpenAPI:** http://localhost:5080/swagger
+
+---
+
+## Görsel Varlıklar Notu
+Tarif fotoğrafları `Frontend/assets/` altında yerel olarak sunulur. Görsel yüklenemezse `Frontend/assets/fallback-recipe.svg` yedek görseli otomatik gösterilir.

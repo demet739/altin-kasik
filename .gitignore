@@ -1,0 +1,21 @@
+# Derleme ve IDE çıktıları
+bin/
+obj/
+.vs/
+.vscode/
+*.user
+*.suo
+
+# Yerel veritabanları
+*.db
+*.db-shm
+*.db-wal
+
+# Hassas yerel yapılandırma dosyaları
+API/appsettings.json
+API/appsettings.Development.json
+
+# Paket ve geçici dosyalar
+node_modules/
+TestResults/
+Frontend/assets/uploads/
