@@ -111,7 +111,7 @@ Tarif fotoğrafları `Frontend/assets/` altında yerel olarak sunulur. Görsel y
 
 ## Demo Video (60–90 sn)
 
-- **Video Bağlantısı:** [Demo video bağlantısı eklenecektir](https://example.com/altin-kasik-demo-video)
+- **Video Bağlantısı:** [Altın Kaşık Demo Videosu (Google Drive)](https://drive.google.com/file/d/16ljslziuPpd_YYPHBsTZilD8MsZXuiD0/view?usp=sharing)
 
 ---
 
